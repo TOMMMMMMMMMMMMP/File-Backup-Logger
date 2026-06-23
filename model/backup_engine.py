@@ -17,14 +17,25 @@ class BackupEngine:
 
     def backup(self, source: str, dest_parent: str, zipped: bool = False) -> BackupItem:
         """Run a full backup of source into dest_parent."""
+
+        # ── Error handling ──────────────────────────────────────────
+        if not source or not dest_parent:
+            raise ValueError("Source and destination folders must be specified.")
         if not os.path.exists(source):
             raise FileNotFoundError(f"Source folder not found: {source}")
         if not os.path.isdir(source):
             raise NotADirectoryError(f"Source is not a directory: {source}")
         if not os.path.exists(dest_parent):
             raise FileNotFoundError(f"Destination folder not found: {dest_parent}")
+        if os.path.abspath(source) == os.path.abspath(dest_parent):
+            raise ValueError("Source and destination cannot be the same folder.")
 
-        version = self._next_version(source, dest_parent)
+        files_in_source = list(Path(source).rglob("*"))
+        if not any(f.is_file() for f in files_in_source):
+            raise ValueError("Source folder is empty — nothing to backup.")
+
+        # ── Build destination name with timestamp + version ─────────
+        version = self._next_version(dest_parent)
         timestamp_str = datetime.now().strftime("%Y-%m-%d")
         folder_name = f"backup_{timestamp_str}_v{version}"
         dest_path = os.path.join(dest_parent, folder_name)
@@ -36,6 +47,7 @@ class BackupEngine:
             zipped=zipped,
         )
 
+        # ── Run the backup ──────────────────────────────────────────
         start = time.time()
         try:
             if zipped:
@@ -51,8 +63,8 @@ class BackupEngine:
         except PermissionError as e:
             item.status = "error"
             item.duration = time.time() - start
-            self.logger.log_error(source, str(e))
-            raise
+            self.logger.log_error(source, f"Permission denied: {e}")
+            raise PermissionError(f"Permission denied: {e}")
         except Exception as e:
             item.status = "error"
             item.duration = time.time() - start
@@ -62,12 +74,11 @@ class BackupEngine:
         self.history.append(item)
         return item
 
-    def _next_version(self, source: str, dest_parent: str) -> int:
-        """Find the next available version number."""
-        source_name = os.path.basename(source)
+    def _next_version(self, dest_parent: str) -> int:
+        """Find the next available version number based on existing backups."""
         existing = [
             d for d in os.listdir(dest_parent)
-            if d.startswith(f"backup_") and os.path.isdir(os.path.join(dest_parent, d))
+            if d.startswith("backup_") and os.path.isdir(os.path.join(dest_parent, d))
         ]
         return len(existing) + 1
 
