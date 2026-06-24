@@ -19,11 +19,16 @@ class AppLogger:
         self._logger = logging.getLogger("BackupLogger")
 
     def log_backup(self, item) -> None:
+        mode = "ZIP" if item.zipped else "COPY"
         self._logger.info(
-            f"BACKUP | {item.source} → {item.destination} | "
-            f"v{item.version} | {item.file_count} files | "
-            f"{round(item.duration, 2)}s | {'ZIP' if item.zipped else 'COPY'} | {item.status}"
+            f"BACKUP | status={item.status} | version=v{item.version} | "
+            f"mode={mode} | files={item.file_count} | "
+            f"duration={round(item.duration, 2)}s | "
+            f"src={item.source} | dest={item.destination}"
         )
 
     def log_error(self, path: str, error: str) -> None:
-        self._logger.error(f"ERROR | {path} | {error}")
+        self._logger.error(f"ERROR | path={path} | {error}")
+
+    def log_info(self, message: str) -> None:
+        self._logger.info(f"INFO | {message}")
