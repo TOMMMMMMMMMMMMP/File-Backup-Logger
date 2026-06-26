@@ -1,7 +1,6 @@
 import os
 import shutil
 import time
-from pathlib import Path
 from model.backup_item import BackupItem
 from utils.logger import AppLogger
 from backup import generate_backup_name, count_files, is_empty, zip_folder
@@ -18,8 +17,7 @@ class BackupEngine:
         """Run a full backup of source into dest_parent."""
         self._validate(source, dest_parent)
 
-        dest_path = generate_backup_name(dest_parent, zipped)
-        version = len([d for d in os.listdir(dest_parent) if d.startswith("backup_")])
+        dest_path, version = generate_backup_name(dest_parent, zipped)
 
         item = BackupItem(
             source=source,

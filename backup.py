@@ -1,15 +1,11 @@
-"""
-backup.py — reusable helper functions for the backup engine.
-These are pure functions with no side effects, easy to test independently.
-"""
 import os
 import zipfile
 from datetime import datetime
 from pathlib import Path
 
 
-def generate_backup_name(dest_parent: str, zipped: bool = False) -> str:
-    """Generate a unique versioned backup folder/zip name."""
+def generate_backup_name(dest_parent: str, zipped: bool = False) -> tuple[str, int]:
+    """Generate a unique versioned backup name. Returns (full_path, version)."""
     timestamp_str = datetime.now().strftime("%Y-%m-%d")
     existing = [
         d for d in os.listdir(dest_parent)
@@ -19,7 +15,7 @@ def generate_backup_name(dest_parent: str, zipped: bool = False) -> str:
     name = f"backup_{timestamp_str}_v{version}"
     if zipped:
         name += ".zip"
-    return os.path.join(dest_parent, name)
+    return os.path.join(dest_parent, name), version
 
 
 def count_files(folder: str) -> int:
@@ -32,9 +28,9 @@ def is_empty(folder: str) -> bool:
     return count_files(folder) == 0
 
 
-def zip_folder(source: str, dest_zip: str) -> None:
-    """Compress source folder into a ZIP file at dest_zip."""
-    with zipfile.ZipFile(dest_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+def zip_folder(source: str, dest_path: str) -> None:
+    """Compress source folder into a ZIP file at dest_path."""
+    with zipfile.ZipFile(dest_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for file in Path(source).rglob("*"):
             if file.is_file():
                 zf.write(file, file.relative_to(source))

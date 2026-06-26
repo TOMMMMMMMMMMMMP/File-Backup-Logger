@@ -7,10 +7,12 @@ from model.backup_engine import BackupEngine
 
 
 def setup():
-    os.makedirs("test_source", exist_ok=True)
+    shutil.rmtree("test_source", ignore_errors=True)
+    shutil.rmtree("test_dest", ignore_errors=True)
+    os.makedirs("test_source")
     open("test_source/file1.txt", "w").close()
     open("test_source/file2.pdf", "w").close()
-    os.makedirs("test_dest", exist_ok=True)
+    os.makedirs("test_dest")
 
 
 def teardown():
@@ -19,25 +21,28 @@ def teardown():
 
 
 def test_basic_backup():
+    setup()
     e = BackupEngine()
     item = e.backup("test_source", "test_dest")
-    assert item.status == "success"
-    assert item.version == 1
-    assert item.file_count == 2
-    assert os.path.exists(item.destination)
+    assert item.status == "success", f"Expected success, got {item.status}"
+    assert item.version == 1, f"Expected version 1, got {item.version}"
+    assert item.file_count == 2, f"Expected 2 files, got {item.file_count}"
+    assert os.path.exists(item.destination), f"Destination not found: {item.destination}"
     print("test_basic_backup ✔")
 
 
 def test_versioning():
+    setup()
     e = BackupEngine()
     item1 = e.backup("test_source", "test_dest")
     item2 = e.backup("test_source", "test_dest")
-    assert item2.version == 2
+    assert item2.version == 2, f"Expected version 2, got {item2.version}"
     assert item1.destination != item2.destination
     print("test_versioning ✔")
 
 
 def test_source_not_found():
+    setup()
     e = BackupEngine()
     try:
         e.backup("nonexistent_folder", "test_dest")
@@ -47,6 +52,7 @@ def test_source_not_found():
 
 
 def test_empty_source():
+    setup()
     os.makedirs("empty_source", exist_ok=True)
     e = BackupEngine()
     try:
@@ -59,7 +65,6 @@ def test_empty_source():
 
 
 if __name__ == "__main__":
-    setup()
     test_basic_backup()
     test_versioning()
     test_source_not_found()

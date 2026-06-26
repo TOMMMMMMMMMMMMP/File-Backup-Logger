@@ -1,25 +1,68 @@
-#File Backup Logger
+# File Backup Logger
 
-## Description
-A program that backs up files and directories with versioning, logs the operations locally, and includes a GUI. Alternatively, the program can be written in C++ if you're more comfortable working with it.
+A desktop application that backs up folders with automatic versioning, ZIP compression, activity logging, and a simple GUI.
 
-## Getting Started
-1. Clone this repository or download the files.
-2. Install required packages if necessary.
-3. Run the `main.py` or `main.cpp` file to get started.
+## Features
 
-Keep in mind that the code must be written in OOP.
+- Copy or ZIP compress a folder to a destination
+- Automatic versioning: `backup_2026-06-25_v1`, `_v2`, `_v3`...
+- Activity log with file count and duration
+- Tkinter GUI with source/destination folder picker
+- Config file (`config.json`) saves your last used folders and preferences
+- Full error handling: missing folder, empty source, permission denied
 
-## Tasks
-- Research how to copy folders in Python using `shutil`. Create initial project folder and file structure.
-- Implement basic folder selection (manually or via `input()`). Write code to copy folder contents to a backup location.
-- Add timestamp and version of the program is backuping an software directory to backup folder names (e.g., backup_2025-05-01_v227-3-3).
-- Add error handling (e.g., non-existent folder, permission denied). Start writing a simple .log file (backup time, status).
-- Clean up code. Create `backup.py` and move reusable functions there. Test with multiple folders and large files.
-- Add ZIP compression to backups using `zipfile`. Let user choose between zipped or plain copy.
-- Improve the log format. Add file count and backup duration.
-- Add tkinter GUI to select source/destination folders and trigger backup.
-- Add config file (e.g., .json) to store user preferences (folders, backup interval).
-- Final testing. Create README with instructions and screenshots. Submit as Git repo.
+## Architecture (MVC)
 
-## Estimated time to work 2 weeks
+```
+File-Backup-Logger/
+
+├── main.py                        # Entry point
+├── backup.py                      # Reusable helper functions
+├── config.json                    # User preferences (auto-generated)
+├── model/
+│   ├── backup_item.py             # BackupItem dataclass
+│   └── backup_engine.py           # BackupEngine — copy, zip, versioning
+├── view/
+│   └── app_view.py                # Tkinter GUI
+├── controller/
+│   └── app_controller.py          # Bridges View and Model
+├── utils/
+│   └── logger.py                  # AppLogger — logs/backup.log
+└── tests/
+└── test_backup_engine.py      # Unit tests
+
+```
+
+## Requirements
+
+Python 3.10+ — standard library only, no external packages needed.
+
+## How to run
+
+```bash
+git clone https://github.com/TOMMMMMMMMMMMMP/File-Backup-Logger.git
+cd File-Backup-Logger
+python main.py
+```
+
+## How to use
+
+1. Click **Browse…** next to Source folder and select the folder to back up.
+2. Click **Browse…** next to Destination folder and select where to save the backup.
+3. Check **Compress as ZIP** if you want a compressed backup.
+4. Click **▶ Start Backup** — the activity log shows the result in real time.
+5. Run again on the same destination to get a new versioned backup automatically.
+
+## Log file
+
+Every backup is logged in `logs/backup.log` with timestamp, version, mode, file count, and duration.
+
+## Running tests
+
+```bash
+python tests\test_backup_engine.py
+```
+
+## Screenshot
+
+![App screenshot](assets/screenshot.png)
